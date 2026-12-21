@@ -16,6 +16,7 @@ import SimulatePage from './pages/SimulatePage.tsx'
 import ScenariosPage from './pages/ScenariosPage.tsx'
 import MethodologyPage from './pages/MethodologyPage.tsx'
 import AboutPage from './pages/AboutPage.tsx'
+import { useNexusStore } from './store/useNexusStore.ts'
 
 type RouteId = 'overview' | 'explorer' | 'simulate' | 'scenarios' | 'methodology' | 'about'
 
@@ -46,8 +47,13 @@ function getRouteFromLocation(): RouteId {
 function App() {
   const [activeRoute, setActiveRoute] = useState<RouteId>(() => getRouteFromLocation())
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const hydrateFromBackend = useNexusStore((s) => s.hydrateFromBackend)
 
   const current = ROUTES.find((r) => r.id === activeRoute) ?? ROUTES[0]
+
+  useEffect(() => {
+    hydrateFromBackend()
+  }, [hydrateFromBackend])
 
   useEffect(() => {
     document.title =

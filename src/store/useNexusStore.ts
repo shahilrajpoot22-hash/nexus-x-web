@@ -17,6 +17,11 @@ import type {
 } from '../types/graph'
 import type { GraphExposureSummary } from '../types/simulation'
 import type { PropagationSchedule } from '../lib/math/propagation'
+import {
+  computeExposureWithFallback,
+  fetchGraphMetadata,
+  validateGraphWithFallback,
+} from '../lib/api/backendClient'
 
 export type CameraPreset = 'isometric' | 'top' | 'side' | 'reset'
 export type WorkflowStep = 1 | 2 | 3 | 4 | 5
@@ -97,6 +102,57 @@ const initialComputed = recompute(
   DEFAULT_MODEL_CONFIG.aggregatorMode,
 )
 
+let exposureSyncSeq = 0
+let exposureSyncTimer: ReturnType<typeof setTimeout> | null = null
+let exposureSyncController: AbortController | null = null
+
+function scheduleBackendExposureSync(
+  get: () => NexusStoreState,
+  set: (partial: Partial<NexusStoreState>) => void,
+  options: { debounceMs?: number; validateGraph?: boolean } = {},
+) {
+  // Keep Node/Vitest runs strictly synchronous without background handles
+  if (typeof window === 'undefined') return
+
+  if (exposureSyncTimer) {
+    clearTimeout(exposureSyncTimer)
+    exposureSyncTimer = null
+  }
+  const debounceMs = options.debounceMs ?? 0
+
+  const run = async () => {
+    const seq = ++exposureSyncSeq
+    exposureSyncController?.abort()
+    const controller = new AbortController()
+    exposureSyncController = controller
+
+    const { graph, conditions, exposureMode, aggregatorMode, presetId } = get()
+    if (options.validateGraph) {
+      await validateGraphWithFallback(graph, controller.signal)
+    }
+    const res = await computeExposureWithFallback(
+      { graph, conditions, exposureMode, aggregatorMode, presetId },
+      controller.signal,
+    )
+    if (controller.signal.aborted || seq !== exposureSyncSeq || res.source !== 'backend') {
+      return
+    }
+    const propagationSchedule = computePropagationSchedule(graph, res.data, exposureMode)
+    set({
+      exposureSummary: res.data,
+      propagationSchedule,
+    })
+  }
+
+  if (debounceMs > 0) {
+    exposureSyncTimer = setTimeout(() => {
+      void run()
+    }, debounceMs)
+  } else {
+    void run()
+  }
+}
+
 export interface NexusStoreState {
   graph: MetroGraph
   presetId: string
@@ -153,6 +209,7 @@ export interface NexusStoreState {
   toggleReduceMotion: () => void
   toggleLayerVisibility: (layer: number) => void
   applyGraphSnapshot: (graph: MetroGraph, conditions: Record<string, NodeCondition>) => void
+  hydrateFromBackend: () => void
   resetToDefaults: () => void
 }
 
@@ -213,6 +270,7 @@ export const useNexusStore = create<NexusStoreState>((set, get) => ({
       cameraFocus: { kind: 'preset', preset: 'isometric', seq: cameraFocus.seq + 1 },
       workflowStep: 4,
     })
+    scheduleBackendExposureSync(get, set)
   },
 
   setExposureMode: (exposureMode) => {
@@ -226,6 +284,7 @@ export const useNexusStore = create<NexusStoreState>((set, get) => ({
       propagationLayer: 5,
       replayCounter: replayCounter + 1,
     })
+    scheduleBackendExposureSync(get, set)
   },
 
   setAggregatorMode: (aggregatorMode) => {
@@ -236,6 +295,7 @@ export const useNexusStore = create<NexusStoreState>((set, get) => ({
       exposureSummary: computed.exposureSummary,
       propagationSchedule: computed.propagationSchedule,
     })
+    scheduleBackendExposureSync(get, set)
   },
 
   setNodeConditionScore: (nodeId, rawScore) => {
@@ -258,6 +318,7 @@ export const useNexusStore = create<NexusStoreState>((set, get) => ({
       propagationSchedule: computed.propagationSchedule,
       workflowStep: 3,
     })
+    scheduleBackendExposureSync(get, set, { debounceMs: 120 })
   },
 
   setEdgeWeight: (edgeId, rawWeight) => {
@@ -276,6 +337,7 @@ export const useNexusStore = create<NexusStoreState>((set, get) => ({
       propagationSchedule: computed.propagationSchedule,
       workflowStep: 2,
     })
+    scheduleBackendExposureSync(get, set, { debounceMs: 120, validateGraph: true })
   },
 
   selectNode: (nodeId, focusCamera = true) => {
@@ -407,6 +469,15 @@ export const useNexusStore = create<NexusStoreState>((set, get) => ({
       propagationLayer: 5,
       replayCounter: replayCounter + 1,
     })
+    scheduleBackendExposureSync(get, set, { validateGraph: true })
+  },
+  hydrateFromBackend: () => {
+    if (typeof window === 'undefined') return
+    void (async () => {
+      const meta = await fetchGraphMetadata()
+      if (!meta || meta.network_id !== get().graph.id) return
+      scheduleBackendExposureSync(get, set)
+    })()
   },
   resetToDefaults: () => {
     const freshGraph = cloneGraph(SYNTH_METRO_16)
@@ -441,5 +512,6 @@ export const useNexusStore = create<NexusStoreState>((set, get) => ({
       cameraFocus: { kind: 'preset', preset: 'isometric', seq: s.cameraFocus.seq + 1 },
       workflowStep: 4,
     }))
+    scheduleBackendExposureSync(get, set)
   },
 }))

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Play, RotateCcw } from 'lucide-react'
 import {
   Bar,
@@ -17,14 +17,23 @@ import {
 } from 'recharts'
 import { INTERVENTION_ACTIONS } from '../data/interventions'
 import { SCENARIO_PRESETS, getPresetById } from '../data/presets'
+import { SYNTH_METRO_16 } from '../data/synthMetro16'
+import {
+  compareScenariosViaBackend,
+  rankInterventionsWithFallback,
+  runValidationViaBackend,
+} from '../lib/api/backendClient'
+import type { ScenarioCompareResult } from '../lib/api/backendClient'
 import {
   applyInterventionAction,
   computeGraphExposure,
   rankInterventions,
   runValidationSuite,
 } from '../lib/math'
+import type { ValidationSuiteReport } from '../lib/math/validation'
 import { useNexusStore } from '../store/useNexusStore'
 import type { ExposureMode } from '../types/graph'
+import type { InterventionRankingResult } from '../types/simulation'
 import { AnimatedCounter } from '../components/math/AnimatedCounter'
 import { MathFormula } from '../components/math/MathFormula'
 
@@ -46,35 +55,80 @@ export default function ScenariosPage({ onNavigateExplorer }: ScenariosPageProps
   const presetA = getPresetById(presetAId)
   const presetB = getPresetById(presetBId)
 
-  const resA = useMemo(
+  const graphEdgeKey = useMemo(
+    () => graph.edges.map((e) => `${e.id}:${e.weight.toFixed(4)}`).join(','),
+    [graph.edges],
+  )
+  const isDefaultGraph = useMemo(
+    () =>
+      graph.edges.length === SYNTH_METRO_16.edges.length &&
+      graph.edges.every(
+        (e, i) =>
+          e.id === SYNTH_METRO_16.edges[i].id &&
+          Math.abs(e.weight - SYNTH_METRO_16.edges[i].weight) <= 1e-9,
+      ),
+    [graph.edges],
+  )
+
+  const localResA = useMemo(
     () => computeGraphExposure(graph, presetA.conditions, compareMode, aggregatorMode),
     [graph, presetA, compareMode, aggregatorMode],
   )
-  const resB = useMemo(
+  const localResB = useMemo(
     () => computeGraphExposure(graph, presetB.conditions, compareMode, aggregatorMode),
     [graph, presetB, compareMode, aggregatorMode],
   )
 
-  const deltaSystem = resB.systemExposure - resA.systemExposure
+  const compareKey = `${graphEdgeKey}|${presetAId}|${presetBId}|${compareMode}|${aggregatorMode}`
+  const [compareOverride, setCompareOverride] = useState<{
+    key: string
+    data: ScenarioCompareResult
+  } | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void compareScenariosViaBackend(
+      { graph, presetAId, presetBId, exposureMode: compareMode, aggregatorMode },
+      controller.signal,
+    ).then((res) => {
+      if (controller.signal.aborted || !res) return
+      setCompareOverride({ key: compareKey, data: res })
+    })
+    return () => controller.abort()
+  }, [graph, presetAId, presetBId, compareMode, aggregatorMode, compareKey])
+
+  const activeCompare = compareOverride?.key === compareKey ? compareOverride.data : null
+  const resA = activeCompare ? activeCompare.summaryA : localResA
+  const resB = activeCompare ? activeCompare.summaryB : localResB
+
+  const deltaSystem = activeCompare
+    ? activeCompare.deltaSystemExposure
+    : resB.systemExposure - resA.systemExposure
   const maxNodeA = resA.orderedByNexus[0]
   const maxNodeB = resB.orderedByNexus[0]
 
-  const nodeDiffData = useMemo(
-    () =>
-      graph.nodes.map((node) => {
-        const a = resA.nodes[node.id]?.combinedExposure ?? 0
-        const b = resB.nodes[node.id]?.combinedExposure ?? 0
-        return {
-          node: node.id,
-          scenarioA: Number(a.toFixed(3)),
-          scenarioB: Number(b.toFixed(3)),
-          delta: Number((b - a).toFixed(3)),
-        }
-      }),
-    [graph.nodes, resA, resB],
-  )
+  const nodeDiffData = useMemo(() => {
+    if (activeCompare) {
+      return activeCompare.nodeDeltas.map((d) => ({
+        node: d.nodeId,
+        scenarioA: Number(d.rA.toFixed(3)),
+        scenarioB: Number(d.rB.toFixed(3)),
+        delta: Number(d.deltaR.toFixed(3)),
+      }))
+    }
+    return graph.nodes.map((node) => {
+      const a = resA.nodes[node.id]?.combinedExposure ?? 0
+      const b = resB.nodes[node.id]?.combinedExposure ?? 0
+      return {
+        node: node.id,
+        scenarioA: Number(a.toFixed(3)),
+        scenarioB: Number(b.toFixed(3)),
+        delta: Number((b - a).toFixed(3)),
+      }
+    })
+  }, [activeCompare, graph.nodes, resA, resB])
 
-  const allPresetMatrix = useMemo(
+  const localPresetMatrix = useMemo(
     () =>
       SCENARIO_PRESETS.map((preset) => {
         const single = computeGraphExposure(graph, preset.conditions, 'pdf_single_hop', aggregatorMode)
@@ -94,9 +148,13 @@ export default function ScenariosPage({ onNavigateExplorer }: ScenariosPageProps
       }),
     [graph, aggregatorMode],
   )
+  const allPresetMatrix =
+    isDefaultGraph && activeCompare && activeCompare.presetMatrix.length > 0
+      ? activeCompare.presetMatrix
+      : localPresetMatrix
 
   // Intervention Priority & Pareto Analysis computed against Scenario A
-  const interventionRankings = useMemo(
+  const localInterventionRankings = useMemo(
     () =>
       rankInterventions(graph, presetA.conditions, INTERVENTION_ACTIONS, {
         exposureMode: compareMode,
@@ -106,6 +164,40 @@ export default function ScenariosPage({ onNavigateExplorer }: ScenariosPageProps
       }),
     [graph, presetA, compareMode, aggregatorMode, effortOverrides],
   )
+  const effortKey = useMemo(() => JSON.stringify(effortOverrides), [effortOverrides])
+  const rankKey = `${graphEdgeKey}|${presetAId}|${compareMode}|${aggregatorMode}|${effortKey}`
+  const [rankOverride, setRankOverride] = useState<{
+    key: string
+    items: InterventionRankingResult[]
+  } | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      void rankInterventionsWithFallback(
+        {
+          graph,
+          conditions: presetA.conditions,
+          actions: INTERVENTION_ACTIONS,
+          exposureMode: compareMode,
+          aggregatorMode,
+          method: 'deterministic',
+          effortOverrides,
+        },
+        controller.signal,
+      ).then((res) => {
+        if (controller.signal.aborted || res.source !== 'backend') return
+        setRankOverride({ key: rankKey, items: res.data })
+      })
+    }, 150)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [graph, presetA.conditions, compareMode, aggregatorMode, effortOverrides, rankKey])
+
+  const interventionRankings =
+    rankOverride?.key === rankKey ? rankOverride.items : localInterventionRankings
 
   const paretoData = useMemo(
     () =>
@@ -120,10 +212,34 @@ export default function ScenariosPage({ onNavigateExplorer }: ScenariosPageProps
   )
 
   // Live PDF Page 5 Validation Suite
-  const validationReport = useMemo(() => {
+  const localValidationReport = useMemo(() => {
     void validationRunKey
     return runValidationSuite(graph, SCENARIO_PRESETS, compareMode, aggregatorMode)
   }, [graph, compareMode, aggregatorMode, validationRunKey])
+  const validationKey = `${graphEdgeKey}|${compareMode}|${aggregatorMode}|${validationRunKey}`
+  const [validationOverride, setValidationOverride] = useState<{
+    key: string
+    report: ValidationSuiteReport
+  } | null>(null)
+
+  useEffect(() => {
+    if (!isDefaultGraph) return
+    const controller = new AbortController()
+    void runValidationViaBackend(
+      { exposureMode: compareMode, aggregatorMode },
+      validationRunKey > 0,
+      controller.signal,
+    ).then((report) => {
+      if (controller.signal.aborted || !report) return
+      setValidationOverride({ key: validationKey, report })
+    })
+    return () => controller.abort()
+  }, [isDefaultGraph, compareMode, aggregatorMode, validationRunKey, validationKey])
+
+  const validationReport =
+    isDefaultGraph && validationOverride?.key === validationKey
+      ? validationOverride.report
+      : localValidationReport
 
   const handleApplyToLab = (actionId: string) => {
     const action = INTERVENTION_ACTIONS.find((a) => a.id === actionId)

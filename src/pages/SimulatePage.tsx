@@ -19,6 +19,13 @@ import type { BayesianNetworkSpec } from '../data/bayesianCpts'
 import { INTERVENTION_ACTIONS } from '../data/interventions'
 import { SCENARIO_PRESETS } from '../data/presets'
 import {
+  computeBayesianWithFallback,
+  computeExposureWithFallback,
+  rankInterventionsWithFallback,
+  runMonteCarloViaBackend,
+} from '../lib/api/backendClient'
+import type { BayesianSensitivityPoint } from '../lib/math/bayesian'
+import {
   computeBayesianPosterior,
   computeBayesianPriorSensitivity,
   computeGraphExposure,
@@ -32,7 +39,12 @@ import type {
 } from '../lib/workers/monteCarlo.worker'
 import { useNexusStore } from '../store/useNexusStore'
 import type { AggregatorMode, ComponentState } from '../types/graph'
-import type { MonteCarloResult } from '../types/simulation'
+import type {
+  BayesianResult,
+  GraphExposureSummary,
+  InterventionRankingResult,
+  MonteCarloResult,
+} from '../types/simulation'
 import { getRiskMeta } from '../utils/riskColor'
 import { AnimatedCounter } from '../components/math/AnimatedCounter'
 import { MathFormula } from '../components/math/MathFormula'
@@ -45,19 +57,52 @@ export default function SimulatePage() {
   const conditions = useNexusStore((s) => s.conditions)
   const aggregatorMode = useNexusStore((s) => s.aggregatorMode)
   const exposureMode = useNexusStore((s) => s.exposureMode)
+  const exposureSummary = useNexusStore((s) => s.exposureSummary)
   const selectPreset = useNexusStore((s) => s.selectPreset)
   const setNodeConditionScore = useNexusStore((s) => s.setNodeConditionScore)
   const setAggregatorMode = useNexusStore((s) => s.setAggregatorMode)
 
-  // Live comparison between Exact PDF Single-Hop and Multi-Hop Cascade Extension
-  const singleHop = useMemo(
-    () => computeGraphExposure(graph, conditions, 'pdf_single_hop', aggregatorMode),
-    [graph, conditions, aggregatorMode],
+  const complementaryMode =
+    exposureMode === 'pdf_single_hop' ? 'cascade_extension' : 'pdf_single_hop'
+
+  const graphAndCondKey = useMemo(() => {
+    const edgeKey = graph.edges.map((e) => e.weight.toFixed(4)).join(',')
+    const condKey = graph.nodes.map((n) => (conditions[n.id]?.score ?? 0).toFixed(4)).join(',')
+    return `${graph.id}|${presetId}|${aggregatorMode}|${edgeKey}|${condKey}`
+  }, [graph, presetId, aggregatorMode, conditions])
+
+  // Reuse store exposureSummary for the active mode; fetch only the complementary mode
+  const localComplementary = useMemo(
+    () => computeGraphExposure(graph, conditions, complementaryMode, aggregatorMode),
+    [graph, conditions, complementaryMode, aggregatorMode],
   )
-  const cascade = useMemo(
-    () => computeGraphExposure(graph, conditions, 'cascade_extension', aggregatorMode),
-    [graph, conditions, aggregatorMode],
-  )
+  const compKey = `${graphAndCondKey}|${complementaryMode}`
+  const [compOverride, setCompOverride] = useState<{
+    key: string
+    summary: GraphExposureSummary
+  } | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      void computeExposureWithFallback(
+        { graph, conditions, exposureMode: complementaryMode, aggregatorMode, presetId },
+        controller.signal,
+      ).then((res) => {
+        if (controller.signal.aborted || res.source !== 'backend') return
+        setCompOverride({ key: compKey, summary: res.data })
+      })
+    }, 120)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [graph, conditions, complementaryMode, aggregatorMode, presetId, compKey])
+
+  const complementarySummary =
+    compOverride?.key === compKey ? compOverride.summary : localComplementary
+  const singleHop = exposureMode === 'pdf_single_hop' ? exposureSummary : complementarySummary
+  const cascade = exposureMode === 'cascade_extension' ? exposureSummary : complementarySummary
 
   const modeCompareData = useMemo(
     () =>
@@ -81,21 +126,55 @@ export default function SimulatePage() {
   const [showCptEditor, setShowCptEditor] = useState(false)
 
   const cptValidation = useMemo(() => validateBayesianSpec(bayesSpec), [bayesSpec])
-  const bayesResult = useMemo(
+  const localBayesResult = useMemo(
     () => computeBayesianPosterior(bayesSpec, evidence),
     [bayesSpec, evidence],
   )
-  const bayesSensitivity = useMemo(
+  const localBayesSensitivity = useMemo(
     () => computeBayesianPriorSensitivity(bayesSpec, evidence, 15),
     [bayesSpec, evidence],
   )
+  const bayesKey = useMemo(
+    () => JSON.stringify({ spec: bayesSpec, evidence }),
+    [bayesSpec, evidence],
+  )
+  const [bayesOverride, setBayesOverride] = useState<{
+    key: string
+    result: BayesianResult
+    sensitivityCurve: BayesianSensitivityPoint[]
+  } | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      void computeBayesianWithFallback(
+        { spec: bayesSpec, evidence, sensitivitySteps: 15 },
+        controller.signal,
+      ).then((res) => {
+        if (controller.signal.aborted || res.source !== 'backend') return
+        setBayesOverride({
+          key: bayesKey,
+          result: res.data.result,
+          sensitivityCurve: res.data.sensitivityCurve,
+        })
+      })
+    }, 120)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [bayesSpec, evidence, bayesKey])
+
+  const bayesResult = bayesOverride?.key === bayesKey ? bayesOverride.result : localBayesResult
+  const bayesSensitivity =
+    bayesOverride?.key === bayesKey ? bayesOverride.sensitivityCurve : localBayesSensitivity
 
   const bayesBarData = [
     { label: 'Prior P(T)', value: Number((bayesResult.priorT * 100).toFixed(2)), fill: '#3b82f6' },
     { label: 'Posterior P(T|e)', value: Number((bayesResult.posteriorT * 100).toFixed(2)), fill: '#22d3ee' },
   ]
 
-  // Monte Carlo Web Worker state
+  // Monte Carlo state (FastAPI backend first, automatic Web Worker / TS fallback)
   const [trialCount, setTrialCount] = useState(2000)
   const [seed, setSeed] = useState(20261222)
   const [thresholdTau, setThresholdTau] = useState(0.35)
@@ -105,9 +184,14 @@ export default function SimulatePage() {
   const [mcResult, setMcResult] = useState<MonteCarloResult | null>(null)
 
   const workerRef = useRef<Worker | null>(null)
+  const mcAbortRef = useRef<AbortController | null>(null)
   const reqIdRef = useRef(0)
 
-  const runMonteCarlo = () => {
+  const runMonteCarlo = async (forceHealthCheck = false) => {
+    mcAbortRef.current?.abort()
+    const controller = new AbortController()
+    mcAbortRef.current = controller
+
     setMcError(null)
     setMcRunning(true)
     setMcProgress(28)
@@ -121,49 +205,84 @@ export default function SimulatePage() {
       aggregatorMode,
     }
 
-    if (typeof Worker !== 'undefined') {
-      if (!workerRef.current) {
-        workerRef.current = new Worker(
-          new URL('../lib/workers/monteCarlo.worker.ts', import.meta.url),
-          { type: 'module' },
-        )
-        workerRef.current.onmessage = (event: MessageEvent<MonteCarloWorkerResponse>) => {
-          if (event.data.requestId !== reqIdRef.current) return
-          if (event.data.error) {
-            setMcError(event.data.error)
-          } else if (event.data.result) {
-            setMcResult(event.data.result)
-          }
-          setMcProgress(100)
-          setMcRunning(false)
-        }
-      }
-
-      const payload: MonteCarloWorkerRequest = {
-        requestId,
-        graph,
-        conditions,
-        options,
-      }
-      workerRef.current.postMessage(payload)
+    const fromBackend = await runMonteCarloViaBackend(
+      { graph, conditions, ...options },
+      forceHealthCheck,
+      controller.signal,
+    )
+    if (controller.signal.aborted || requestId !== reqIdRef.current) return
+    if (fromBackend) {
+      setMcResult(fromBackend)
+      setMcProgress(100)
+      setMcRunning(false)
       return
     }
 
-    // Direct synchronous fallback if Worker API is absent
-    try {
-      const res = runMonteCarloSimulation(graph, conditions, options)
-      setMcResult(res)
-    } catch (err) {
-      setMcError(err instanceof Error ? err.message : 'Simulation failed')
-    } finally {
-      setMcProgress(100)
-      setMcRunning(false)
+    const runLocalSync = () => {
+      try {
+        const res = runMonteCarloSimulation(graph, conditions, options)
+        setMcResult(res)
+      } catch (err) {
+        setMcError(err instanceof Error ? err.message : 'Simulation failed')
+      } finally {
+        setMcProgress(100)
+        setMcRunning(false)
+      }
     }
+
+    if (typeof Worker !== 'undefined') {
+      try {
+        if (!workerRef.current) {
+          workerRef.current = new Worker(
+            new URL('../lib/workers/monteCarlo.worker.ts', import.meta.url),
+            { type: 'module' },
+          )
+          workerRef.current.onmessage = (event: MessageEvent<MonteCarloWorkerResponse>) => {
+            if (event.data.requestId !== reqIdRef.current) return
+            if (event.data.error) {
+              setMcError(event.data.error)
+            } else if (event.data.result) {
+              setMcResult(event.data.result)
+            }
+            setMcProgress(100)
+            setMcRunning(false)
+          }
+          workerRef.current.onerror = () => {
+            workerRef.current?.terminate()
+            workerRef.current = null
+            if (requestId !== reqIdRef.current) return
+            runLocalSync()
+          }
+          workerRef.current.onmessageerror = () => {
+            workerRef.current?.terminate()
+            workerRef.current = null
+            if (requestId !== reqIdRef.current) return
+            runLocalSync()
+          }
+        }
+
+        const payload: MonteCarloWorkerRequest = {
+          requestId,
+          graph,
+          conditions,
+          options,
+        }
+        workerRef.current.postMessage(payload)
+        return
+      } catch {
+        workerRef.current?.terminate()
+        workerRef.current = null
+      }
+    }
+
+    // Direct synchronous fallback if Worker API is absent or blocked
+    runLocalSync()
   }
 
   useEffect(() => {
-    runMonteCarlo()
+    void runMonteCarlo()
     return () => {
+      mcAbortRef.current?.abort()
       workerRef.current?.terminate()
       workerRef.current = null
     }
@@ -172,7 +291,7 @@ export default function SimulatePage() {
   }, [])
 
   // Top hypothetical interventions snapshot
-  const topInterventions = useMemo(
+  const localTopInterventions = useMemo(
     () =>
       rankInterventions(graph, conditions, INTERVENTION_ACTIONS, {
         exposureMode,
@@ -181,6 +300,38 @@ export default function SimulatePage() {
       }).slice(0, 4),
     [graph, conditions, exposureMode, aggregatorMode],
   )
+  const rankKey = `${graphAndCondKey}|${exposureMode}`
+  const [topIntOverride, setTopIntOverride] = useState<{
+    key: string
+    items: InterventionRankingResult[]
+  } | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      void rankInterventionsWithFallback(
+        {
+          graph,
+          conditions,
+          actions: INTERVENTION_ACTIONS,
+          exposureMode,
+          aggregatorMode,
+          method: 'deterministic',
+        },
+        controller.signal,
+      ).then((res) => {
+        if (controller.signal.aborted || res.source !== 'backend') return
+        setTopIntOverride({ key: rankKey, items: res.data.slice(0, 4) })
+      })
+    }, 120)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [graph, conditions, exposureMode, aggregatorMode, rankKey])
+
+  const topInterventions =
+    topIntOverride?.key === rankKey ? topIntOverride.items : localTopInterventions
 
   const handleCptChange = (
     nodeId: string,
@@ -665,7 +816,7 @@ export default function SimulatePage() {
                 type="button"
                 className="btn-primary btn-compact"
                 disabled={mcRunning}
-                onClick={runMonteCarlo}
+                onClick={() => void runMonteCarlo(true)}
               >
                 <Play size={13} aria-hidden="true" />
                 <span>{mcRunning ? 'Running…' : 'Run Simulation'}</span>

@@ -1,0 +1,1566 @@
+{
+  "metadata": {
+    "id": "SYNTH-METRO-16",
+    "name": "Synthetic Metro-Like Network (16 Nodes)",
+    "layers": 5,
+    "nodeCount": 16,
+    "pythonParityStatus": "Planned standalone verification script (Phase 5)"
+  },
+  "defaults": {
+    "exposureMode": "pdf_single_hop",
+    "aggregatorMode": "weighted_mean",
+    "thresholdTau": 0.55,
+    "trialCount": 2000,
+    "seed": 20261222
+  },
+  "defaultPresetId": "hidden_interaction_pdf",
+  "topLevelOpsNodeId": "OPS-03",
+  "subsystemMeta": {
+    "power": {
+      "label": "Power Supply",
+      "layer": 1,
+      "color": "#f59e0b",
+      "y": -4
+    },
+    "communications": {
+      "label": "Communications",
+      "layer": 2,
+      "color": "#22d3ee",
+      "y": -2
+    },
+    "station": {
+      "label": "Station Equipment",
+      "layer": 3,
+      "color": "#60a5fa",
+      "y": 0
+    },
+    "signalling": {
+      "label": "Signalling",
+      "layer": 4,
+      "color": "#34d399",
+      "y": 2
+    },
+    "operations": {
+      "label": "Train Operations",
+      "layer": 5,
+      "color": "#f1f5f9",
+      "y": 4
+    }
+  },
+  "graph": {
+    "id": "SYNTH-METRO-16",
+    "name": "Synthetic Metro-Like Network (16 Nodes)",
+    "description": "Clearly labelled synthetic 16-node, 5-layer DAG representing power, communications, station equipment, signalling, and train operations dependencies. Not derived from any real metro operator dataset.",
+    "nodes": [
+      {
+        "id": "PWR-01",
+        "label": "Grid Feeder Alpha",
+        "shortLabel": "Grid Feeder",
+        "subsystem": "power",
+        "layer": 1,
+        "position": {
+          "x": -4.2,
+          "y": -4,
+          "z": 0.4
+        },
+        "criticalityWeight": 1.4,
+        "description": "Synthetic upstream primary electrical feeder supplying traction and station buses.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "PWR-02",
+        "label": "Traction Substation Bus",
+        "shortLabel": "Traction Bus",
+        "subsystem": "power",
+        "layer": 1,
+        "position": {
+          "x": 0,
+          "y": -4,
+          "z": -0.6
+        },
+        "criticalityWeight": 1.5,
+        "description": "Synthetic traction power bus feeding wayside signalling loads and train propulsion.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "PWR-03",
+        "label": "Backup Power / UPS Unit",
+        "shortLabel": "Backup UPS",
+        "subsystem": "power",
+        "layer": 1,
+        "position": {
+          "x": 4.2,
+          "y": -4,
+          "z": 0.5
+        },
+        "criticalityWeight": 1.3,
+        "description": "Synthetic reserve battery/UPS source supporting critical comms, interlocking, and OCC desks.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "COM-01",
+        "label": "Core Fibre Backbone",
+        "shortLabel": "Fibre Core",
+        "subsystem": "communications",
+        "layer": 2,
+        "position": {
+          "x": -3.8,
+          "y": -2,
+          "z": -0.5
+        },
+        "criticalityWeight": 1.3,
+        "description": "Synthetic primary station-to-control optical communication trunk.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "COM-02",
+        "label": "Radio / Comms Link Beta",
+        "shortLabel": "Comms Link β",
+        "subsystem": "communications",
+        "layer": 2,
+        "position": {
+          "x": 0.4,
+          "y": -2,
+          "z": 0.9
+        },
+        "criticalityWeight": 1.2,
+        "description": "Synthetic train-to-wayside/OCC radio communication link (PDF hypothetical pair B).",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "COM-03",
+        "label": "Redundant Telemetry Relay",
+        "shortLabel": "Telemetry Relay",
+        "subsystem": "communications",
+        "layer": 2,
+        "position": {
+          "x": 4,
+          "y": -2,
+          "z": -0.4
+        },
+        "criticalityWeight": 1,
+        "description": "Synthetic secondary monitoring relay bridging station equipment and coordination.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "STN-01",
+        "label": "Station SCADA Panel",
+        "shortLabel": "SCADA Panel",
+        "subsystem": "station",
+        "layer": 3,
+        "position": {
+          "x": -4.6,
+          "y": 0,
+          "z": 0.6
+        },
+        "criticalityWeight": 1.2,
+        "description": "Synthetic local supervisory monitoring panel aggregating station equipment status.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "STN-02",
+        "label": "Platform Screen Interface",
+        "shortLabel": "PSD Interface",
+        "subsystem": "station",
+        "layer": 3,
+        "position": {
+          "x": -1.5,
+          "y": 0,
+          "z": -0.9
+        },
+        "criticalityWeight": 1.1,
+        "description": "Synthetic interface synchronizing platform screen doors with train stop readiness.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "STN-03",
+        "label": "Ventilation & Auxiliary Systems",
+        "shortLabel": "Aux Ventilation",
+        "subsystem": "station",
+        "layer": 3,
+        "position": {
+          "x": 1.6,
+          "y": 0,
+          "z": 0.8
+        },
+        "criticalityWeight": 0.9,
+        "description": "Synthetic station environmental and auxiliary mechanical support subsystem.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "STN-04",
+        "label": "Station Lighting & Emergency Power",
+        "shortLabel": "Emergency Light",
+        "subsystem": "station",
+        "layer": 3,
+        "position": {
+          "x": 4.6,
+          "y": 0,
+          "z": -0.3
+        },
+        "criticalityWeight": 1,
+        "description": "Synthetic station emergency lighting and essential passenger-area backup load.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "SIG-01",
+        "label": "Trackside Interlocking Unit",
+        "shortLabel": "Interlocking",
+        "subsystem": "signalling",
+        "layer": 4,
+        "position": {
+          "x": -3.5,
+          "y": 2,
+          "z": -0.3
+        },
+        "criticalityWeight": 1.8,
+        "description": "Synthetic route-locking logic unit coordinating safe movement authority conditions.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "SIG-02",
+        "label": "Axle Counter / Track Circuit",
+        "shortLabel": "Track Circuit",
+        "subsystem": "signalling",
+        "layer": 4,
+        "position": {
+          "x": 0,
+          "y": 2,
+          "z": 0.9
+        },
+        "criticalityWeight": 1.5,
+        "description": "Synthetic track-section occupancy detection input feeding interlocking and dispatch.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "SIG-03",
+        "label": "Wayside Signal Controller",
+        "shortLabel": "Signal Ctrl",
+        "subsystem": "signalling",
+        "layer": 4,
+        "position": {
+          "x": 3.6,
+          "y": 2,
+          "z": -0.5
+        },
+        "criticalityWeight": 1.6,
+        "description": "Synthetic controller converting interlocking state into wayside movement authority.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "OPS-01",
+        "label": "OCC Coordination Desk",
+        "shortLabel": "OCC Desk",
+        "subsystem": "operations",
+        "layer": 5,
+        "position": {
+          "x": -3.2,
+          "y": 4,
+          "z": 0.3
+        },
+        "criticalityWeight": 1.9,
+        "description": "Synthetic operational coordination hub relying on communications and backup power.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "OPS-02",
+        "label": "Timetable / Headway Dispatch",
+        "shortLabel": "Headway Dispatch",
+        "subsystem": "operations",
+        "layer": 5,
+        "position": {
+          "x": 3.2,
+          "y": 4,
+          "z": 0.2
+        },
+        "criticalityWeight": 1.7,
+        "description": "Synthetic headway regulation and service recovery planning function.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "OPS-03",
+        "label": "Train Movement Readiness",
+        "shortLabel": "Train Readiness",
+        "subsystem": "operations",
+        "layer": 5,
+        "position": {
+          "x": 0,
+          "y": 4.6,
+          "z": -0.7
+        },
+        "criticalityWeight": 2.2,
+        "description": "Top-level synthetic operational readiness indicator (target event T).",
+        "provenance": "synthetic_default"
+      }
+    ],
+    "edges": [
+      {
+        "id": "E-PWR01-PWR02",
+        "source": "PWR-01",
+        "target": "PWR-02",
+        "weight": 0.72,
+        "rationale": "Synthetic traction bus depends on primary grid feeder supply.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-PWR01-COM01",
+        "source": "PWR-01",
+        "target": "COM-01",
+        "weight": 0.56,
+        "rationale": "Primary optical trunk depends on sustained station/grid feed.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-PWR03-COM02",
+        "source": "PWR-03",
+        "target": "COM-02",
+        "weight": 0.52,
+        "rationale": "Radio link beta relies on backup power during supply transients.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-PWR03-COM03",
+        "source": "PWR-03",
+        "target": "COM-03",
+        "weight": 0.62,
+        "rationale": "Telemetry relay draws failover support from UPS unit.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-PWR01-STN01",
+        "source": "PWR-01",
+        "target": "STN-01",
+        "weight": 0.6,
+        "rationale": "Station SCADA panel requires stable feeder availability.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-PWR02-STN03",
+        "source": "PWR-02",
+        "target": "STN-03",
+        "weight": 0.55,
+        "rationale": "Auxiliary ventilation shares station electrical bus capacity.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-PWR03-STN04",
+        "source": "PWR-03",
+        "target": "STN-04",
+        "weight": 0.68,
+        "rationale": "Emergency lighting directly depends on backup UPS readiness.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-PWR02-SIG02",
+        "source": "PWR-02",
+        "target": "SIG-02",
+        "weight": 0.58,
+        "rationale": "Trackside occupancy circuits depend on regulated traction/wayside power.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-PWR03-SIG01",
+        "source": "PWR-03",
+        "target": "SIG-01",
+        "weight": 0.72,
+        "rationale": "Interlocking reserve availability relies on backup power/UPS (PDF pair A).",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-PWR03-OPS01",
+        "source": "PWR-03",
+        "target": "OPS-01",
+        "weight": 0.7,
+        "rationale": "OCC desk continuity relies directly on backup power availability (PDF pair A).",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-COM01-STN01",
+        "source": "COM-01",
+        "target": "STN-01",
+        "weight": 0.66,
+        "rationale": "Local SCADA exchanges telemetry across the core fibre backbone.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-COM03-STN02",
+        "source": "COM-03",
+        "target": "STN-02",
+        "weight": 0.48,
+        "rationale": "Platform screen interface receives remote diagnostic relay signals.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-COM01-SIG01",
+        "source": "COM-01",
+        "target": "SIG-01",
+        "weight": 0.64,
+        "rationale": "Interlocking status links propagate across the optical backbone.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-COM02-SIG01",
+        "source": "COM-02",
+        "target": "SIG-01",
+        "weight": 0.66,
+        "rationale": "Interlocking coordination uses radio/comms link beta (PDF pair B).",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-COM02-SIG03",
+        "source": "COM-02",
+        "target": "SIG-03",
+        "weight": 0.54,
+        "rationale": "Wayside signal updates depend partly on train-wayside radio link.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-COM02-OPS01",
+        "source": "COM-02",
+        "target": "OPS-01",
+        "weight": 0.78,
+        "rationale": "OCC coordination depends directly on radio/comms link beta (PDF pair B).",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-COM03-OPS02",
+        "source": "COM-03",
+        "target": "OPS-02",
+        "weight": 0.5,
+        "rationale": "Headway dispatch draws auxiliary station timing from telemetry relay.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-STN01-SIG02",
+        "source": "STN-01",
+        "target": "SIG-02",
+        "weight": 0.46,
+        "rationale": "SCADA panel provides local condition monitoring context to track circuits.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-STN02-SIG03",
+        "source": "STN-02",
+        "target": "SIG-03",
+        "weight": 0.62,
+        "rationale": "Wayside departure authority coordinates with platform screen door status.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-STN04-OPS01",
+        "source": "STN-04",
+        "target": "OPS-01",
+        "weight": 0.34,
+        "rationale": "Emergency station power alarms feed situational visibility at OCC.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-SIG02-SIG01",
+        "source": "SIG-02",
+        "target": "SIG-01",
+        "weight": 0.7,
+        "rationale": "Interlocking logic depends on accurate track occupancy inputs.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-SIG01-SIG03",
+        "source": "SIG-01",
+        "target": "SIG-03",
+        "weight": 0.8,
+        "rationale": "Wayside signal controller executes route commands from interlocking.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-SIG01-OPS03",
+        "source": "SIG-01",
+        "target": "OPS-03",
+        "weight": 0.82,
+        "rationale": "Overall train movement readiness requires healthy interlocking integrity.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-SIG03-OPS03",
+        "source": "SIG-03",
+        "target": "OPS-03",
+        "weight": 0.76,
+        "rationale": "Movement authority outputs govern safe train dispatch readiness.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-SIG02-OPS02",
+        "source": "SIG-02",
+        "target": "OPS-02",
+        "weight": 0.6,
+        "rationale": "Headway spacing relies on reliable occupancy detection signals.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-OPS01-OPS03",
+        "source": "OPS-01",
+        "target": "OPS-03",
+        "weight": 0.74,
+        "rationale": "Operational coordination desk supports resilient train movement readiness.",
+        "provenance": "synthetic_default"
+      },
+      {
+        "id": "E-OPS02-OPS03",
+        "source": "OPS-02",
+        "target": "OPS-03",
+        "weight": 0.62,
+        "rationale": "Headway dispatch stability influences corridor-level readiness.",
+        "provenance": "synthetic_default"
+      }
+    ]
+  },
+  "presets": [
+    {
+      "id": "baseline_nominal",
+      "name": "Baseline Nominal",
+      "shortName": "Nominal",
+      "tagline": "All synthetic subsystems operating with minimal degradation.",
+      "description": "Reference baseline where all 16 synthetic components hold low condition scores (0.02–0.08). Establishes the quiet benchmark for comparing interacting scenarios.",
+      "isPlantedInteraction": false,
+      "plantedTargetNodeIds": [],
+      "conditions": {
+        "PWR-01": {
+          "score": 0.04,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "PWR-02": {
+          "score": 0.03,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "PWR-03": {
+          "score": 0.05,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "COM-01": {
+          "score": 0.04,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "COM-02": {
+          "score": 0.06,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "COM-03": {
+          "score": 0.04,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-01": {
+          "score": 0.05,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-02": {
+          "score": 0.04,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-03": {
+          "score": 0.08,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-04": {
+          "score": 0.05,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "SIG-01": {
+          "score": 0.03,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "SIG-02": {
+          "score": 0.04,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "SIG-03": {
+          "score": 0.03,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "OPS-01": {
+          "score": 0.04,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "OPS-02": {
+          "score": 0.05,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "OPS-03": {
+          "score": 0.02,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        }
+      }
+    },
+    {
+      "id": "hidden_interaction_pdf",
+      "name": "Hidden Interaction (PDF Hypothetical)",
+      "shortName": "Hidden Pair",
+      "tagline": "Moderate COM-02 + PWR-03 degradations elevate OPS-01 & SIG-01.",
+      "description": "Hypothetical illustrative scenario adapted from PDF page 2: radio/comms link beta (COM-02) shows intermittent moderate degradation (x = 0.45) while backup power (PWR-03) shows reduced availability (x = 0.42). Alone, neither crosses a severe threshold, yet dependent nodes OPS-01 and SIG-01 jump to the top of NEXUS-X rankings despite low local scores.",
+      "isPlantedInteraction": true,
+      "isPdfHypothetical": true,
+      "plantedTargetNodeIds": [
+        "OPS-01",
+        "SIG-01"
+      ],
+      "conditions": {
+        "PWR-01": {
+          "score": 0.05,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "PWR-02": {
+          "score": 0.06,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "PWR-03": {
+          "score": 0.42,
+          "degradedProbability": 0.636,
+          "distribution": {
+            "normal": 0.364,
+            "degraded": 0.4795,
+            "failed": 0.1565
+          },
+          "provenance": "synthetic_default"
+        },
+        "COM-01": {
+          "score": 0.08,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "COM-02": {
+          "score": 0.45,
+          "degradedProbability": 0.66,
+          "distribution": {
+            "normal": 0.34,
+            "degraded": 0.49,
+            "failed": 0.17
+          },
+          "provenance": "synthetic_default"
+        },
+        "COM-03": {
+          "score": 0.09,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-01": {
+          "score": 0.14,
+          "degradedProbability": 0.268,
+          "distribution": {
+            "normal": 0.732,
+            "degraded": 0.224,
+            "failed": 0.044
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-02": {
+          "score": 0.11,
+          "degradedProbability": 0.247,
+          "distribution": {
+            "normal": 0.753,
+            "degraded": 0.206,
+            "failed": 0.041
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-03": {
+          "score": 0.19,
+          "degradedProbability": 0.303,
+          "distribution": {
+            "normal": 0.697,
+            "degraded": 0.254,
+            "failed": 0.049
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-04": {
+          "score": 0.16,
+          "degradedProbability": 0.282,
+          "distribution": {
+            "normal": 0.718,
+            "degraded": 0.236,
+            "failed": 0.046
+          },
+          "provenance": "synthetic_default"
+        },
+        "SIG-01": {
+          "score": 0.07,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "SIG-02": {
+          "score": 0.08,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "SIG-03": {
+          "score": 0.06,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "OPS-01": {
+          "score": 0.08,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "OPS-02": {
+          "score": 0.1,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "OPS-03": {
+          "score": 0.06,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        }
+      }
+    },
+    {
+      "id": "power_feeder_cascade",
+      "name": "Power Feeder Cascade",
+      "shortName": "Feeder Fault",
+      "tagline": "Primary grid feeder degradation radiating across dependent layers.",
+      "description": "Synthetic upstream disturbance originating at Grid Feeder Alpha (PWR-01 = 0.78) with mild reserve stress on Backup Power (PWR-03 = 0.30). Highlights how root power degradation elevates Traction Bus, Fibre Backbone, and Station SCADA simultaneously.",
+      "isPlantedInteraction": true,
+      "plantedTargetNodeIds": [
+        "PWR-02",
+        "STN-01",
+        "COM-01"
+      ],
+      "conditions": {
+        "PWR-01": {
+          "score": 0.78,
+          "degradedProbability": 0.92,
+          "distribution": {
+            "normal": 0.08,
+            "degraded": 0.387,
+            "failed": 0.533
+          },
+          "provenance": "synthetic_default"
+        },
+        "PWR-02": {
+          "score": 0.12,
+          "degradedProbability": 0.254,
+          "distribution": {
+            "normal": 0.746,
+            "degraded": 0.212,
+            "failed": 0.042
+          },
+          "provenance": "synthetic_default"
+        },
+        "PWR-03": {
+          "score": 0.3,
+          "degradedProbability": 0.54,
+          "distribution": {
+            "normal": 0.46,
+            "degraded": 0.4375,
+            "failed": 0.1025
+          },
+          "provenance": "synthetic_default"
+        },
+        "COM-01": {
+          "score": 0.1,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "COM-02": {
+          "score": 0.12,
+          "degradedProbability": 0.254,
+          "distribution": {
+            "normal": 0.746,
+            "degraded": 0.212,
+            "failed": 0.042
+          },
+          "provenance": "synthetic_default"
+        },
+        "COM-03": {
+          "score": 0.08,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-01": {
+          "score": 0.1,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-02": {
+          "score": 0.09,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-03": {
+          "score": 0.15,
+          "degradedProbability": 0.275,
+          "distribution": {
+            "normal": 0.725,
+            "degraded": 0.23,
+            "failed": 0.045
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-04": {
+          "score": 0.11,
+          "degradedProbability": 0.247,
+          "distribution": {
+            "normal": 0.753,
+            "degraded": 0.206,
+            "failed": 0.041
+          },
+          "provenance": "synthetic_default"
+        },
+        "SIG-01": {
+          "score": 0.08,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "SIG-02": {
+          "score": 0.07,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "SIG-03": {
+          "score": 0.06,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "OPS-01": {
+          "score": 0.07,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "OPS-02": {
+          "score": 0.06,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "OPS-03": {
+          "score": 0.05,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        }
+      }
+    },
+    {
+      "id": "triple_moderate_storm",
+      "name": "Triple Moderate Interaction",
+      "shortName": "Triple Fault",
+      "tagline": "Three moderate faults compound non-linearly at Signalling & Operations.",
+      "description": "Synthetic multi-subsystem stress scenario introducing three moderate faults below critical alert thresholds: Traction Bus (PWR-02 = 0.44), Core Fibre (COM-01 = 0.46), and Track Circuit (SIG-02 = 0.40). Demonstrates Noisy-OR compounding at SIG-01 and STN-01.",
+      "isPlantedInteraction": true,
+      "plantedTargetNodeIds": [
+        "SIG-01",
+        "STN-01",
+        "SIG-03"
+      ],
+      "conditions": {
+        "PWR-01": {
+          "score": 0.12,
+          "degradedProbability": 0.254,
+          "distribution": {
+            "normal": 0.746,
+            "degraded": 0.212,
+            "failed": 0.042
+          },
+          "provenance": "synthetic_default"
+        },
+        "PWR-02": {
+          "score": 0.44,
+          "degradedProbability": 0.652,
+          "distribution": {
+            "normal": 0.348,
+            "degraded": 0.4865,
+            "failed": 0.1655
+          },
+          "provenance": "synthetic_default"
+        },
+        "PWR-03": {
+          "score": 0.24,
+          "degradedProbability": 0.338,
+          "distribution": {
+            "normal": 0.662,
+            "degraded": 0.284,
+            "failed": 0.054
+          },
+          "provenance": "synthetic_default"
+        },
+        "COM-01": {
+          "score": 0.46,
+          "degradedProbability": 0.668,
+          "distribution": {
+            "normal": 0.332,
+            "degraded": 0.4935,
+            "failed": 0.1745
+          },
+          "provenance": "synthetic_default"
+        },
+        "COM-02": {
+          "score": 0.22,
+          "degradedProbability": 0.324,
+          "distribution": {
+            "normal": 0.676,
+            "degraded": 0.272,
+            "failed": 0.052
+          },
+          "provenance": "synthetic_default"
+        },
+        "COM-03": {
+          "score": 0.14,
+          "degradedProbability": 0.268,
+          "distribution": {
+            "normal": 0.732,
+            "degraded": 0.224,
+            "failed": 0.044
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-01": {
+          "score": 0.09,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-02": {
+          "score": 0.12,
+          "degradedProbability": 0.254,
+          "distribution": {
+            "normal": 0.746,
+            "degraded": 0.212,
+            "failed": 0.042
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-03": {
+          "score": 0.17,
+          "degradedProbability": 0.289,
+          "distribution": {
+            "normal": 0.711,
+            "degraded": 0.242,
+            "failed": 0.047
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-04": {
+          "score": 0.14,
+          "degradedProbability": 0.268,
+          "distribution": {
+            "normal": 0.732,
+            "degraded": 0.224,
+            "failed": 0.044
+          },
+          "provenance": "synthetic_default"
+        },
+        "SIG-01": {
+          "score": 0.06,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "SIG-02": {
+          "score": 0.4,
+          "degradedProbability": 0.62,
+          "distribution": {
+            "normal": 0.38,
+            "degraded": 0.4725,
+            "failed": 0.1475
+          },
+          "provenance": "synthetic_default"
+        },
+        "SIG-03": {
+          "score": 0.09,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "OPS-01": {
+          "score": 0.09,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "OPS-02": {
+          "score": 0.11,
+          "degradedProbability": 0.247,
+          "distribution": {
+            "normal": 0.753,
+            "degraded": 0.206,
+            "failed": 0.041
+          },
+          "provenance": "synthetic_default"
+        },
+        "OPS-03": {
+          "score": 0.08,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        }
+      }
+    },
+    {
+      "id": "post_intervention_verification",
+      "name": "Post-Intervention Verification",
+      "shortName": "Post-Action",
+      "tagline": "Hidden Interaction preset after verifying Backup Power & Comms Link.",
+      "description": "Synthetic follow-up comparison to the PDF Hypothetical scenario assuming hypothetical inspection/verification reduced PWR-03 (0.42 → 0.10) and COM-02 (0.45 → 0.14) condition assumptions. Used strictly for side-by-side modelled delta comparison.",
+      "isPlantedInteraction": false,
+      "plantedTargetNodeIds": [],
+      "conditions": {
+        "PWR-01": {
+          "score": 0.05,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "PWR-02": {
+          "score": 0.06,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "PWR-03": {
+          "score": 0.1,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "COM-01": {
+          "score": 0.08,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "COM-02": {
+          "score": 0.14,
+          "degradedProbability": 0.268,
+          "distribution": {
+            "normal": 0.732,
+            "degraded": 0.224,
+            "failed": 0.044
+          },
+          "provenance": "synthetic_default"
+        },
+        "COM-03": {
+          "score": 0.09,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-01": {
+          "score": 0.14,
+          "degradedProbability": 0.268,
+          "distribution": {
+            "normal": 0.732,
+            "degraded": 0.224,
+            "failed": 0.044
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-02": {
+          "score": 0.11,
+          "degradedProbability": 0.247,
+          "distribution": {
+            "normal": 0.753,
+            "degraded": 0.206,
+            "failed": 0.041
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-03": {
+          "score": 0.19,
+          "degradedProbability": 0.303,
+          "distribution": {
+            "normal": 0.697,
+            "degraded": 0.254,
+            "failed": 0.049
+          },
+          "provenance": "synthetic_default"
+        },
+        "STN-04": {
+          "score": 0.16,
+          "degradedProbability": 0.282,
+          "distribution": {
+            "normal": 0.718,
+            "degraded": 0.236,
+            "failed": 0.046
+          },
+          "provenance": "synthetic_default"
+        },
+        "SIG-01": {
+          "score": 0.07,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "SIG-02": {
+          "score": 0.08,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "SIG-03": {
+          "score": 0.06,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "OPS-01": {
+          "score": 0.08,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "OPS-02": {
+          "score": 0.1,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        },
+        "OPS-03": {
+          "score": 0.06,
+          "degradedProbability": 0.1,
+          "distribution": {
+            "normal": 0.9,
+            "degraded": 0.08,
+            "failed": 0.02
+          },
+          "provenance": "synthetic_default"
+        }
+      }
+    }
+  ],
+  "bayesianSpec": {
+    "id": "SYNTH-BN-OPS03",
+    "targetEventId": "OPS-03",
+    "targetEventLabel": "Elevated Train Operations Vulnerability (T)",
+    "description": "Illustrative synthetic conditional probability model estimating posterior probability P(T | e) given observed states on Backup Power, Radio/Comms Link, and Interlocking. All priors and likelihoods are declared synthetic assumptions.",
+    "priorT": 0.14,
+    "evidenceNodes": [
+      {
+        "nodeId": "PWR-03",
+        "label": "Backup Power / UPS Unit",
+        "subsystemLabel": "Power Supply",
+        "likelihoodGivenT": {
+          "normal": 0.18,
+          "degraded": 0.44,
+          "failed": 0.38
+        },
+        "likelihoodGivenNotT": {
+          "normal": 0.78,
+          "degraded": 0.18,
+          "failed": 0.04
+        }
+      },
+      {
+        "nodeId": "COM-02",
+        "label": "Radio / Comms Link Beta",
+        "subsystemLabel": "Communications",
+        "likelihoodGivenT": {
+          "normal": 0.16,
+          "degraded": 0.48,
+          "failed": 0.36
+        },
+        "likelihoodGivenNotT": {
+          "normal": 0.76,
+          "degraded": 0.2,
+          "failed": 0.04
+        }
+      },
+      {
+        "nodeId": "SIG-01",
+        "label": "Trackside Interlocking Unit",
+        "subsystemLabel": "Signalling",
+        "likelihoodGivenT": {
+          "normal": 0.12,
+          "degraded": 0.42,
+          "failed": 0.46
+        },
+        "likelihoodGivenNotT": {
+          "normal": 0.84,
+          "degraded": 0.14,
+          "failed": 0.02
+        }
+      }
+    ]
+  },
+  "interventions": [
+    {
+      "id": "ACT-PWR03-TRANSFER",
+      "title": "Verify Backup Power Transfer",
+      "description": "Hypothetical inspection/test of Backup Power / UPS Unit (PWR-03) failover readiness and battery state assumption.",
+      "targetType": "node",
+      "effort": 2,
+      "nodeAdjustments": {
+        "PWR-03": {
+          "scoreMultiplier": 0.25,
+          "probMultiplier": 0.3
+        }
+      },
+      "caveat": "Synthetic modelling assumption; actual UPS testing requires authorised engineering procedures."
+    },
+    {
+      "id": "ACT-COM02-LINK",
+      "title": "Inspect Comms Link Beta Redundancy",
+      "description": "Hypothetical check of intermittent degradation on Radio / Comms Link Beta (COM-02) and handoff reliability.",
+      "targetType": "node",
+      "effort": 2.5,
+      "nodeAdjustments": {
+        "COM-02": {
+          "scoreMultiplier": 0.3,
+          "probMultiplier": 0.35
+        }
+      },
+      "caveat": "Illustrative action effect only; real radio diagnostics require operator telemetry."
+    },
+    {
+      "id": "ACT-DUAL-PAIR-CHECK",
+      "title": "Coordinated UPS + Comms Verification",
+      "description": "Combined hypothetical verification targeting both Backup Power (PWR-03) and Comms Link Beta (COM-02) dependencies.",
+      "targetType": "composite",
+      "effort": 4,
+      "nodeAdjustments": {
+        "PWR-03": {
+          "scoreMultiplier": 0.25,
+          "probMultiplier": 0.3
+        },
+        "COM-02": {
+          "scoreMultiplier": 0.3,
+          "probMultiplier": 0.35
+        }
+      },
+      "caveat": "Assumes independent synthetic effort summation for prototype comparison."
+    },
+    {
+      "id": "ACT-EDGE-COM02-OPS01",
+      "title": "Test OCC Alternate Comms Path",
+      "description": "Hypothetical dependency-decoupling verification lowering assumed coupling weight from COM-02 into OCC Desk (OPS-01).",
+      "targetType": "edge",
+      "effort": 3,
+      "edgeAdjustments": {
+        "E-COM02-OPS01": {
+          "weightMultiplier": 0.45
+        }
+      },
+      "caveat": "Models architectural redundancy improvement as a synthetic edge-weight change."
+    },
+    {
+      "id": "ACT-SIG01-DIAG",
+      "title": "Audit Interlocking Dependency Links",
+      "description": "Hypothetical verification checking local interlocking condition (SIG-01) and its backup-power coupling weight.",
+      "targetType": "composite",
+      "effort": 5,
+      "nodeAdjustments": {
+        "SIG-01": {
+          "scoreMultiplier": 0.35,
+          "probMultiplier": 0.4
+        }
+      },
+      "edgeAdjustments": {
+        "E-PWR03-SIG01": {
+          "weightMultiplier": 0.55
+        }
+      },
+      "caveat": "Does not replace formal railway signalling safety assurance or IEC/EN compliance."
+    },
+    {
+      "id": "ACT-PWR01-FEEDER",
+      "title": "Inspect Primary Grid Feeder Alpha",
+      "description": "Hypothetical assessment of primary electrical feeder (PWR-01) stability and upstream disturbance exposure.",
+      "targetType": "node",
+      "effort": 6,
+      "nodeAdjustments": {
+        "PWR-01": {
+          "scoreMultiplier": 0.3,
+          "probMultiplier": 0.35
+        }
+      },
+      "caveat": "High-effort synthetic action intended to contrast with targeted lower-effort checks."
+    },
+    {
+      "id": "ACT-FULL-CORRIDOR",
+      "title": "Broad Multi-Subsystem Inspection",
+      "description": "Hypothetical comprehensive audit spanning power, communications, and trackside occupancy nodes.",
+      "targetType": "composite",
+      "effort": 9,
+      "nodeAdjustments": {
+        "PWR-01": {
+          "scoreMultiplier": 0.45,
+          "probMultiplier": 0.5
+        },
+        "PWR-02": {
+          "scoreMultiplier": 0.4,
+          "probMultiplier": 0.45
+        },
+        "PWR-03": {
+          "scoreMultiplier": 0.3,
+          "probMultiplier": 0.35
+        },
+        "COM-01": {
+          "scoreMultiplier": 0.4,
+          "probMultiplier": 0.45
+        },
+        "COM-02": {
+          "scoreMultiplier": 0.35,
+          "probMultiplier": 0.4
+        },
+        "SIG-02": {
+          "scoreMultiplier": 0.4,
+          "probMultiplier": 0.45
+        }
+      },
+      "caveat": "Demonstrates diminishing priority-per-unit-effort when effort cost scales rapidly."
+    }
+  ]
+}
