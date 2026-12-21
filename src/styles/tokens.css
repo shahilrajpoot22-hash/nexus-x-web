@@ -1,0 +1,85 @@
+/* NEXUS-X Design Tokens — Precision Transit Research Lab */
+
+:root {
+  /* Core Surfaces */
+  --bg-void: #050814;
+  --bg-deep: #070c1d;
+  --bg-surface: #0b1224;
+  --bg-surface-elevated: #101930;
+  --bg-panel: rgba(11, 18, 36, 0.82);
+  --bg-panel-solid: #0d152a;
+  --bg-interactive: rgba(30, 46, 82, 0.45);
+  --bg-interactive-hover: rgba(37, 99, 235, 0.16);
+
+  /* Hairline Borders */
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-default: rgba(148, 163, 184, 0.22);
+  --border-accent: rgba(34, 211, 238, 0.38);
+
+  /* Brand & Telemetry Accents (Navy / Electric Blue / Cyan only) */
+  --accent-electric: #2563eb;
+  --accent-electric-hover: #3b82f6;
+  --accent-cyan: #22d3ee;
+  --accent-cyan-muted: rgba(34, 211, 238, 0.14);
+
+  /* Text Hierarchy */
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+
+  /* Semantic Risk Tiers (paired with shape/label in UI) */
+  --risk-nominal: #10b981;
+  --risk-nominal-soft: rgba(16, 185, 129, 0.15);
+  --risk-moderate: #f59e0b;
+  --risk-moderate-soft: rgba(245, 158, 11, 0.16);
+  --risk-elevated: #f97316;
+  --risk-elevated-soft: rgba(249, 115, 22, 0.16);
+  --risk-critical: #ef4444;
+  --risk-critical-soft: rgba(239, 68, 68, 0.18);
+
+  /* Subsystem Layer Palette */
+  --layer-power: #f59e0b;
+  --layer-comms: #22d3ee;
+  --layer-station: #60a5fa;
+  --layer-signalling: #34d399;
+  --layer-operations: #f1f5f9;
+
+  /* Typography */
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: clamp(2rem, 4vw, 3.25rem);
+
+  /* Layout & Spacing */
+  --nav-height: 64px;
+  --container-max: 1320px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Elevation */
+  --shadow-panel: 0 12px 36px rgba(2, 6, 23, 0.5);
+  --shadow-subtle: 0 4px 16px rgba(2, 6, 23, 0.35);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+}
